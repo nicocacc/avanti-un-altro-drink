@@ -73,8 +73,17 @@ Parte in loop appena entri nello schermo del Concorrente e continua per tutta la
 Se il file manca, in basso a sinistra sul proiettore compare un avviso.
 
 ### Frasi → `frasi.js`
-Tutte le scritte che cambiano a ogni giro stanno in **`frasi.js`**, divise per momento: risposta giusta, risposta sbagliata, la scritta grande sulla foto (“BEVI DIVA!”, “GIÙ TUTTO!”…), la pausa di metà, vittoria e tempo scaduto.
-Aggiungi, togli o cambia le frasi tra virgolette: ogni volta il gioco ne pesca una a caso.
+**Tutte le scritte del proiettore** stanno in **`frasi.js`**, divise per momento:
+- quando sbaglia: la scritta veloce, la scritta grande sulla foto (“BEVI DIVA!”, “GIÙ TUTTO!”…), la frase sotto, la didascalia della foto e l'emoji;
+- quando risponde bene;
+- la pausa di metà;
+- vittoria e tempo scaduto (con la riga dei numeri);
+- le scritte di servizio (VIA!, TEMPO FERMO, ANNULLATO…) e le etichette del tabellone.
+
+Aggiungi, togli o cambia le frasi tra virgolette: dove ce n'è più di una, il gioco ne pesca una a caso.
+Non devi preoccuparti della lunghezza: **le scritte si rimpiccioliscono da sole** per stare sempre dentro lo schermo, su qualsiasi proiettore (le frasi corte però escono più grandi).
+Le parole tra graffe come `{n}`, `{giuste}`, `{totale}`, `{bevute}`, `{tempo}` diventano i numeri veri: lasciale scritte così.
+Se sbagli la sintassi (es. una virgoletta in meno) il gioco non si blocca: usa le scritte di base.
 
 ### Altre impostazioni
 Durata, numero di risposte di fila per vincere, da quanti secondi partono le luci di suspense, layout, musica e volume, pausa di metà, effetti sonori. Cambiare durata o numero domande fa ripartire la partita.
