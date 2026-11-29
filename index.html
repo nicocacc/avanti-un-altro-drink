@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0619">
+<title>Avanti un Altro Drink!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/comune.css">
+<style>
+body{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;overflow:hidden}
+/* fari che spazzano il palco */
+.spot{position:fixed;top:-20vh;width:60vw;height:150vh;z-index:-1;opacity:.0;pointer-events:none;
+  background:conic-gradient(from 168deg at 50% 0%,transparent 0deg,#fff6d955 8deg,#fff6d910 16deg,transparent 24deg);
+  filter:blur(6px);animation:spotIn 1.2s .2s forwards,sweep 7s ease-in-out infinite alternate}
+.spot.l{left:-12vw;transform-origin:50% 0;--a:-18deg;--b:22deg}
+.spot.r{right:-12vw;transform-origin:50% 0;--a:18deg;--b:-22deg;animation-delay:.35s,1.2s}
+@keyframes spotIn{to{opacity:1}}
+@keyframes sweep{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}
+
+.title{font-size:clamp(46px,9.5vw,128px);text-align:center;margin:0 0 6px;display:flex;flex-direction:column;align-items:center;gap:.04em}
+.title .row{display:flex;gap:.22em;flex-wrap:wrap;justify-content:center}
+.title span{display:inline-block;opacity:0;transform:translateY(-120%) scale(1.4) rotate(-6deg);animation:drop .7s cubic-bezier(.2,1.6,.4,1) forwards}
+.title .row:first-child span:nth-child(1){animation-delay:.35s}
+.title .row:first-child span:nth-child(2){animation-delay:.5s}
+.title .row:first-child span:nth-child(3){animation-delay:.65s}
+.title .drink{font-size:1.45em;animation-delay:.95s!important;animation-name:slam!important;animation-duration:.8s!important}
+.title svg{height:.9em;margin-right:.1em;animation-delay:1.25s!important}
+@keyframes drop{to{opacity:1;transform:none}}
+@keyframes slam{0%{opacity:0;transform:scale(3) rotate(-10deg)}55%{opacity:1;transform:scale(.92) rotate(2deg)}75%{transform:scale(1.06) rotate(-1deg)}100%{opacity:1;transform:none}}
+.flashline{width:min(560px,80vw);height:3px;margin:8px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  transform:scaleX(0);animation:line .8s 1.5s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes line{to{transform:scaleX(1)}}
+.tagline{text-align:center;color:var(--muted);font-weight:600;letter-spacing:.28em;text-transform:uppercase;font-size:clamp(11px,1.4vw,15px);
+  opacity:0;animation:fade .6s 1.7s forwards;margin:14px 0 34px}
+@keyframes fade{to{opacity:1}}
+
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,330px));gap:clamp(16px,3vw,34px);width:100%;justify-content:center}
+.card{position:relative;text-align:left;border:1px solid #ffffff3a;border-radius:28px;padding:28px 26px 24px;min-height:250px;
+  background:linear-gradient(160deg,#ffffff1c,#ffffff07 60%),var(--panel);backdrop-filter:blur(16px);
+  box-shadow:0 24px 60px #0008,inset 0 1px #ffffff30;display:flex;flex-direction:column;gap:12px;overflow:hidden;
+  opacity:0;transform:translateY(40px) scale(.96);animation:rise .7s cubic-bezier(.2,1.2,.3,1) forwards;transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:nth-child(1){animation-delay:1.85s}.card:nth-child(2){animation-delay:2s}
+@keyframes rise{to{opacity:1;transform:none}}
+.card:hover,.card:focus-visible{transform:translateY(-6px) scale(1.02);border-color:var(--c);box-shadow:0 30px 70px #000a,0 0 0 1px var(--c),0 0 50px color-mix(in srgb,var(--c) 40%,transparent)}
+.card:before{content:"";position:absolute;inset:auto -40% -60% -40%;height:120%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 35%,transparent),transparent);opacity:.55;transition:opacity .2s;pointer-events:none}
+.card:hover:before{opacity:1}
+.card .ico{font-size:44px;line-height:1}
+.card h2{font-family:var(--font-show);font-weight:400;font-size:clamp(30px,3.6vw,42px);margin:4px 0 0;letter-spacing:.02em;text-transform:uppercase;color:var(--c)}
+.card p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.card .go{margin-top:auto;font-weight:800;font-size:14px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.card .go i{font-style:normal;transition:transform .2s}.card:hover .go i{transform:translateX(6px)}
+.card.host{--c:var(--gold)}.card.player{--c:var(--pink)}
+
+.foot{margin-top:30px;max-width:700px;text-align:center;color:#cbbbe2;font-size:13px;line-height:1.6;opacity:0;animation:fade .6s 2.3s forwards}
+.foot b{color:#fff}
+
+/* transizione d'uscita */
+.wipe{position:fixed;inset:0;z-index:20;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),var(--gold) 0,var(--pink) 30%,var(--bg0) 62%);
+  clip-path:circle(0% at var(--x,50%) var(--y,50%));transition:clip-path .7s cubic-bezier(.7,0,.3,1)}
+.wipe.on{clip-path:circle(150% at var(--x,50%) var(--y,50%))}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:-1}
+.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(720deg)}}
+
+@media (max-width:640px){.choices{grid-template-columns:1fr}.card{min-height:0}body{justify-content:flex-start;overflow:auto}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="spot l"></div><div class="spot r"></div>
+<div class="confetti" id="confetti"></div>
+
+<h1 class="title logo" aria-label="Avanti un Altro Drink!">
+  <div class="row"><span class="w">Avanti</span><span class="w">un</span><span class="w">altro</span></div>
+  <div class="row"><span class="drink d"><svg viewBox="0 0 64 72" aria-hidden="true"><g transform="rotate(-10 34 14)"><path d="M10 14 34 4l24 10-24 10z" fill="#ffd45e"/><path d="M52 16v10" stroke="#ffd45e" stroke-width="2.5"/><circle cx="52" cy="27.5" r="2.6" fill="#ffd45e"/></g><path d="M8 24h48L34 47v15h12v5H18v-5h12V47z" fill="#fff"/><path d="M15 28h34L32 45z" fill="#ff5fb1"/><circle cx="40" cy="32" r="3.6" fill="#3ff0a2"/></svg>Drink!</span></div>
+</h1>
+<div class="flashline"></div>
+<p class="tagline">Edizione speciale di laurea · chi sei stasera?</p>
+
+<div class="choices">
+  <button class="card host" data-go="conduttore.html">
+    <div class="ico">🎤</div>
+    <h2>Conduttore</h2>
+    <p>Vedi le domande con le due risposte e segni se il concorrente ha sbagliato o no. Si gioca con le frecce della tastiera.</p>
+    <div class="go">Entra in regia <i>→</i></div>
+  </button>
+  <button class="card player" data-go="concorrente.html">
+    <div class="ico">🎓</div>
+    <h2>Concorrente</h2>
+    <p>Lo schermo da proiettare: tempo, caselle, luci e… i bicchieri. Le domande qui non si vedono.</p>
+    <div class="go">Vai sul palco <i>→</i></div>
+  </button>
+</div>
+
+<p class="foot">Consiglio: un solo computer col proiettore come <b>secondo schermo</b>. Apri il <b>Conduttore</b>, poi da lì premi <b>“Apri schermo concorrente”</b> e trascina la finestra sul proiettore.</p>
+<div class="wipe" id="wipe"></div>
+
+<script src="js/comune.js"></script>
+<script>
+'use strict';
+// coriandoli leggeri
+const cf=document.getElementById('confetti'),cols=['#ffd45e','#ff5fb1','#3ff0a2','#43dbe0','#ffffff'];
+for(let i=0;i<34;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];
+  c.style.animationDuration=(7+Math.random()*9)+'s';c.style.animationDelay=(-Math.random()*14)+'s';c.style.transform=`rotate(${Math.random()*360}deg)`;cf.append(c)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',e=>{
+  const r=b.getBoundingClientRect(),w=document.getElementById('wipe');
+  w.style.setProperty('--x',(r.left+r.width/2)+'px');w.style.setProperty('--y',(r.top+r.height/2)+'px');
+  AUD.Sound.whoosh();w.classList.add('on');setTimeout(()=>location.href=b.dataset.go,650);
+}));
+addEventListener('pageshow',()=>document.getElementById('wipe').classList.remove('on'));
+</script>
+</body>
+</html>

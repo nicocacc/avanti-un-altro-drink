@@ -1,0 +1,12 @@
+MUSICA DI SOTTOFONDO (facoltativa)
+==================================
+Di base il gioco usa il video YouTube scelto nelle impostazioni del conduttore
+(serve internet e il video deve permettere l'incorporamento).
+
+Se preferisci un file tuo, metti qui un mp3 chiamato esattamente:
+
+  sottofondo.mp3
+
+e in Conduttore > Impostazioni > Musica scegli "File musica/sottofondo.mp3".
+Il file non va caricato su GitHub se non ne hai i diritti: tienilo solo sul computer della festa
+(è già escluso nel .gitignore).

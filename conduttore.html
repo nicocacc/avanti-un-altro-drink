@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0619">
+<title>Conduttore · Avanti un Altro Drink!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/comune.css">
+<style>
+.wrap{width:min(100%,1400px);margin:0 auto;padding:clamp(12px,2vw,26px);display:flex;flex-direction:column;gap:clamp(12px,1.6vw,20px);min-height:100dvh;
+  animation:enter .6s cubic-bezier(.2,1,.3,1)}
+@keyframes enter{from{opacity:0;transform:scale(.97)}}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header .logo{font-size:clamp(24px,2.6vw,36px);text-decoration:none}
+.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.conn{font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:6px;padding:0 6px}
+.conn i{width:10px;height:10px;border-radius:50%;background:#77708a}.conn.ok i{background:var(--green);box-shadow:0 0 10px var(--green)}
+
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.8fr);gap:clamp(12px,1.6vw,20px);flex:1}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:24px;box-shadow:0 20px 60px #0007,inset 0 1px #ffffff22;backdrop-filter:blur(14px);padding:clamp(16px,2vw,28px)}
+
+/* domanda */
+.qcard{display:flex;flex-direction:column;gap:clamp(12px,1.6vw,20px)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-weight:800;letter-spacing:.12em;font-size:13px;text-transform:uppercase}
+.qtop b{color:var(--gold)}
+.question{font-size:clamp(24px,2.9vw,44px);font-weight:800;line-height:1.18;min-height:2.4em;text-wrap:balance}
+.read{color:var(--muted);font-size:14px;font-weight:600;margin-top:-6px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans{border-radius:18px;padding:16px 18px;border:2px solid;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.ans .k{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.ans .k em{font-style:normal;font-family:var(--font-show);font-size:26px;letter-spacing:0;line-height:1}
+.ans .t{font-size:clamp(19px,2vw,30px);font-weight:800;line-height:1.2}
+.ans.falsa{border-color:var(--green);background:#3ff0a214}.ans.falsa .k{color:var(--green)}
+.ans.vera{border-color:var(--red);background:#ff4f6e14}.ans.vera .k{color:#ff8ea2}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
+.btn{border:0;border-radius:20px;padding:18px 14px;font-weight:900;font-size:clamp(17px,1.7vw,24px);color:#fff;line-height:1.15;
+  box-shadow:0 9px 0 #0006,0 16px 28px #0008;transition:transform .08s,box-shadow .08s,filter .15s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.btn small{font-size:13px;font-weight:700;opacity:.9}
+.btn:active{transform:translateY(6px);box-shadow:0 3px 0 #0006}
+.btn:disabled{filter:grayscale(.8) brightness(.6);cursor:not-allowed}
+.btn.ok{background:linear-gradient(135deg,#09a873,#35e8a4)}
+.btn.ko{background:linear-gradient(135deg,#c92b58,#ff6b7e)}
+.btn.pulse{animation:pulse .3s}@keyframes pulse{50%{filter:brightness(1.6)}}
+.drinkbar{display:none;border-radius:16px;padding:14px 16px;background:linear-gradient(90deg,#ff4f6e,#ff5fb1);font-weight:800;font-size:18px;text-align:center;animation:blink 1s infinite alternate}
+.drinkbar.on{display:block}@keyframes blink{to{filter:brightness(1.25)}}
+.empty{color:var(--muted);font-size:15px;line-height:1.6}
+
+/* lato tempo */
+.side{display:flex;flex-direction:column;gap:14px}
+.timer{font-family:var(--font-show);font-size:clamp(72px,7.5vw,118px);line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.timer.low{color:var(--gold)}.timer.crit{color:var(--red)}
+.track{height:12px;border-radius:99px;background:#ffffff22;overflow:hidden}.track i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:99px}
+.status{text-align:center;font-weight:900;letter-spacing:.14em;color:var(--green);font-size:15px;text-transform:uppercase}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:#ffffff10;border:1px solid #ffffff22;border-radius:14px;padding:10px 4px}
+.stats b{display:block;font-family:var(--font-show);font-size:30px;font-weight:400;line-height:1.1}
+.stats span{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.dots i{height:12px;border-radius:3px;background:#ffffff22}.dots i.on{background:var(--green);box-shadow:0 0 8px #3ff0a288}
+.thumb{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);background:#ffffff0c;border-radius:14px;padding:8px}
+.thumb img{width:54px;height:54px;object-fit:cover;border-radius:10px;background:#ffffff14}
+.keys{font-size:13px;color:var(--muted);line-height:2;display:grid;grid-template-columns:auto 1fr;column-gap:10px}
+.err{color:#ffb3c1;font-size:13px}
+
+/* impostazioni */
+.dialog{position:fixed;inset:0;z-index:30;background:#05020dcc;display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto}
+.dialog.on{display:flex}
+.dialog section{width:min(100%,760px);background:#1b1033;border:1px solid #8a6db8;border-radius:22px;padding:22px;box-shadow:0 30px 90px #000}
+.dialog h2{margin:0 0 4px;font-family:var(--font-show);font-weight:400;font-size:32px;text-transform:uppercase;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
+.field label{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field select,textarea{width:100%;background:#0d0720;border:1px solid #7d64ad;border-radius:10px;padding:10px 12px;font-size:16px}
+.field .inline{display:flex;gap:8px;align-items:center}.field .inline input{width:80px}
+textarea{min-height:220px;font-size:14px;line-height:1.5;font-family:ui-monospace,Consolas,monospace;resize:vertical}
+.help{font-size:13px;color:#cdbfe3;line-height:1.55}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+hr{border:0;border-top:1px solid #ffffff22;margin:18px 0}
+
+@media (max-width:900px){.main{grid-template-columns:1fr}.side{order:-1}.timer{font-size:72px}}
+@media (max-width:560px){.answers,.big{grid-template-columns:1fr}.ans{min-height:0}.keys,.dots,.thumb{display:none}.side{gap:10px}.timer{font-size:60px}.stats b{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header>
+    <a class="logo" href="./" title="Torna all'ingresso"><svg viewBox="0 0 64 72" aria-hidden="true"><g transform="rotate(-10 34 14)"><path d="M10 14 34 4l24 10-24 10z" fill="#ffd45e"/><path d="M52 16v10" stroke="#ffd45e" stroke-width="2.5"/><circle cx="52" cy="27.5" r="2.6" fill="#ffd45e"/></g><path d="M8 24h48L34 47v15h12v5H18v-5h12V47z" fill="#fff"/><path d="M15 28h34L32 45z" fill="#ff5fb1"/><circle cx="40" cy="32" r="3.6" fill="#3ff0a2"/></svg><span class="w">Avanti un altro</span> <span class="d">Drink!</span></a>
+    <div class="tools">
+      <span class="conn" id="conn"><i></i><span>Schermo concorrente non trovato</span></span>
+      <button class="mini accent" id="openPlayer">📺 Apri schermo concorrente</button>
+      <button class="mini" id="layoutBtn">▦ Layout</button>
+      <button class="mini" id="muteBtn">🎵 Musica</button>
+      <button class="mini" id="settingsBtn">⚙ Impostazioni</button>
+      <button class="mini" id="newGame">↻ Nuova partita</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="panel qcard">
+      <div class="qtop"><span>Domanda <b id="qnum">1</b> di <b id="qtarget">30</b> · tentativo <b id="qattempt">1</b></span><span id="qsrc">—</span></div>
+      <div class="drinkbar" id="drinkbar">🍹 BEVI! Il tempo è fermo. Quando ha finito premi <kbd>Spazio</kbd> o <kbd>→</kbd> per ripartire</div>
+      <div class="question" id="question">—</div>
+      <div class="read" id="read"></div>
+      <div class="answers">
+        <div class="ans" id="ansA"><div class="k"><em>A</em><span></span></div><div class="t"></div></div>
+        <div class="ans" id="ansB"><div class="k"><em>B</em><span></span></div><div class="t"></div></div>
+      </div>
+      <div class="big">
+        <button class="btn ko" id="wrongBtn">← HA DETTO QUELLA VERA<small>Sbagliato · beve e si riparte da 1</small></button>
+        <button class="btn ok" id="correctBtn">HA DETTO QUELLA FALSA →<small>Giusto · prossima domanda</small></button>
+      </div>
+    </section>
+
+    <aside class="panel side">
+      <div class="timer" id="timer">03:00</div>
+      <div class="track"><i id="bar"></i></div>
+      <div class="status" id="status">Pronto a giocare</div>
+      <div class="row"><button class="mini accent" id="toggleBtn">▶ Avvia (Spazio)</button></div>
+      <div class="row"><button class="mini" id="undoBtn">↶ Annulla ultima</button><button class="mini" id="skipBtn">⤼ Cambia domanda</button></div>
+      <div class="dots" id="dots"></div>
+      <div class="stats"><div><b id="sCorrect">0</b><span>Di fila</span></div><div><b id="sMistakes">0</b><span>Bevute</span></div><div><b id="sAttempt">1</b><span>Tentativo</span></div></div>
+      <div class="thumb" id="thumb"><img id="thumbImg" alt=""><span id="thumbTxt">Foto della domanda</span></div>
+      <div class="keys">
+        <kbd>→</kbd><span>ha detto la falsa (giusto)</span>
+        <kbd>←</kbd><span>ha detto la vera: BEVI!</span>
+        <kbd>Spazio</kbd><span>avvia · pausa · riparti dopo il drink</span>
+        <kbd>Z</kbd><span>annulla l'ultimo tasto</span>
+        <kbd>S</kbd><span>cambia domanda (non conta)</span>
+        <kbd>L</kbd><span>cambia layout · <kbd>M</kbd> musica</span>
+      </div>
+      <div class="err" id="err"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <section>
+    <h2 id="dlgTitle">Impostazioni</h2>
+    <div class="help">Si salvano in questo browser. Cambiare tempo o numero di domande fa ripartire la partita.</div>
+    <div class="grid">
+      <div class="field"><label>Durata</label><div class="inline"><input type="number" id="fMin" min="0" max="99"> min <input type="number" id="fSec" min="0" max="59"> sec</div></div>
+      <div class="field"><label>Risposte di fila per vincere</label><input type="number" id="fNum" min="1" max="60"></div>
+      <div class="field"><label>Luci di suspense dagli ultimi</label><div class="inline"><input type="number" id="fSusp" min="0" max="600"> secondi</div></div>
+      <div class="field"><label>Layout schermo concorrente</label><select id="fLayout"><option value="nuovo">Nuovo: tempo sopra, caselle sotto</option><option value="classico">Classico: tempo a sinistra, caselle a destra</option></select></div>
+      <div class="field"><label>Musica di sottofondo</label><select id="fMusic"><option value="youtube">Video YouTube (serve internet)</option><option value="mp3">File musica/sottofondo.mp3</option><option value="off">Nessuna</option></select></div>
+      <div class="field"><label>Volume musica</label><input type="range" id="fVol" min="0" max="100"></div>
+      <div class="field" style="grid-column:1/-1"><label>Link YouTube</label><input type="url" id="fYt" placeholder="https://www.youtube.com/watch?v=…"></div>
+      <div class="field"><label>Effetti sonori</label><select id="fSfx"><option value="1">Attivi</option><option value="0">Spenti</option></select></div>
+    </div>
+    <hr>
+    <div class="field"><label>Domande (<span id="qCount">0</span> valide) — una per riga: <code>Domanda | risposta VERA | risposta FALSA</code></label>
+      <textarea id="fQuestions" spellcheck="false"></textarea></div>
+    <div class="help">Il numero di riga è il numero della foto: la riga 1 usa <code>foto/1.jpg</code>, la riga 2 <code>foto/2.jpg</code>… Le domande vengono pescate a caso. Se lasci il testo uguale a <code>domande.js</code> si usano quelle del file.</div>
+    <div class="actions" style="justify-content:flex-start"><button class="mini" id="resetQuestions">↺ Ricarica da domande.js</button></div>
+    <hr>
+    <div class="field"><label>Foto di Bea in questo browser</label></div>
+    <div class="help">Alternativa alla cartella <code>foto/</code> (utile se il sito è pubblico e non vuoi caricare le foto su GitHub): scegli la cartella con i file <code>1.jpg</code>, <code>2.jpg</code>… Restano salvate solo in questo browser. <span id="photoCount"></span></div>
+    <div class="actions" style="justify-content:flex-start"><button class="mini" id="pickPhotos">📁 Scegli cartella foto</button><button class="mini" id="clearPhotos">🗑 Rimuovi foto salvate</button>
+      <input type="file" id="photoInput" accept="image/*" multiple webkitdirectory hidden></div>
+    <div class="actions"><button class="mini" id="cancelSettings">Annulla</button><button class="mini accent" id="saveSettings">Salva</button></div>
+  </section>
+</div>
+
+<script src="domande.js"></script>
+<script src="js/comune.js"></script>
+<script>
+'use strict';
+const {$, Bus, fmt} = AUD;
+let settings = AUD.loadSettings();
+let pool = AUD.getQuestions();
+let S, undoStack = [], lastResumeAt = 0, playerSeenAt = 0, playerWin = null;
+
+/* ---------------- stato della partita (questa pagina è la "regia") ---------------- */
+function shuffled(n, avoidFirst) {
+  const a = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (n > 1 && a[0] === avoidFirst) [a[0], a[1]] = [a[1], a[0]];
+  return a;
+}
+function fresh() {
+  const s = { status: 'idle', totalMs: settings.durataSec * 1000, remMs: settings.durataSec * 1000, deadline: 0,
+    target: settings.numDomande, correct: 0, attempt: 1, mistakes: 0, deck: shuffled(pool.length), ptr: 0, q: -1, flip: false,
+    drinkPhoto: 0, event: 'ready', seq: 0, used: 0 };
+  drawNext(s);
+  return s;
+}
+function drawNext(s) {
+  if (!pool.length) { s.q = -1; return; }
+  if (s.ptr >= s.deck.length) { s.deck = shuffled(pool.length, s.q); s.ptr = 0; }
+  s.q = s.deck[s.ptr++]; s.flip = Math.random() < .5; s.used++;
+}
+function remaining() { return S.status === 'running' ? Math.max(0, S.deadline - Date.now()) : S.remMs; }
+function freeze() { S.remMs = remaining(); }
+function ev(name) { S.event = name; S.seq++; }
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem('aud.partita') || 'null');
+    if (!s || !Array.isArray(s.deck) || s.deck.length !== pool.length) return null;
+    return s;
+  } catch (_) { return null; }
+}
+function save() { try { localStorage.setItem('aud.partita', JSON.stringify(S)); } catch (_) {} }
+
+function snapshot() { return JSON.stringify({ correct: S.correct, attempt: S.attempt, mistakes: S.mistakes, deck: S.deck, ptr: S.ptr, q: S.q, flip: S.flip, used: S.used, status: S.status }); }
+
+function act(cmd) {
+  if (!S) return;
+  const st = S.status;
+  switch (cmd) {
+    case 'toggle':
+      if (st === 'idle' || st === 'paused') { S.deadline = Date.now() + S.remMs; S.status = 'running'; ev(st === 'idle' ? 'start' : 'resume'); }
+      else if (st === 'drink') { S.deadline = Date.now() + S.remMs; S.status = 'running'; lastResumeAt = Date.now(); ev('resume'); }
+      else if (st === 'running') { freeze(); S.status = 'paused'; ev('pause'); }
+      else return;
+      break;
+    case 'correct':
+      if (st === 'drink') return act('toggle');
+      if (st === 'idle') return act('toggle');
+      if (!['running', 'paused'].includes(st)) return;
+      if (Date.now() - lastResumeAt < 600) return; // evita il doppio tocco dopo il drink
+      undoStack.push(snapshot());
+      S.correct++;
+      if (S.correct >= S.target) { freeze(); S.status = 'won'; ev('won'); }
+      else { drawNext(S); ev('correct'); }
+      break;
+    case 'wrong':
+      if (!['running', 'paused'].includes(st)) return;
+      undoStack.push(snapshot());
+      freeze(); S.status = 'drink';
+      S.drinkPhoto = S.q + 1; S.mistakes++; S.attempt++; S.correct = 0;
+      drawNext(S); ev('wrong');
+      break;
+    case 'undo': {
+      const u = undoStack.pop(); if (!u) return;
+      const o = JSON.parse(u);
+      freeze();
+      Object.assign(S, o);
+      // il tempo non torna indietro: se eravamo nel drink o a fine partita restiamo in pausa
+      if (st === 'running') { S.status = 'running'; S.deadline = Date.now() + S.remMs; }
+      else S.status = (o.status === 'idle') ? 'idle' : 'paused';
+      ev('undo');
+      break;
+    }
+    case 'skip':
+      if (['won', 'expired'].includes(st)) return;
+      drawNext(S); ev('skip'); break;
+    case 'layout':
+      settings.layout = settings.layout === 'nuovo' ? 'classico' : 'nuovo'; AUD.saveSettings(settings); ev('layout'); break;
+    case 'mute':
+      settings.muted = !settings.muted; AUD.saveSettings(settings); ev('mute'); break;
+    case 'new':
+      { const seq = S.seq; undoStack = []; S = fresh(); S.seq = seq; ev('new_game'); break; }
+    default: return;
+  }
+  save(); broadcast(); render();
+}
+
+function publicState() {
+  return { status: S.status, remMs: remaining(), totalMs: S.totalMs, target: S.target, correct: S.correct, attempt: S.attempt,
+    mistakes: S.mistakes, event: S.event, seq: S.seq, drinkPhoto: S.drinkPhoto, nextPhoto: S.q + 1,
+    settings: { layout: settings.layout, musica: settings.musica, youtube: AUD.ytId(settings.youtube), volume: settings.volume,
+      suspenseSec: settings.suspenseSec, suoni: settings.suoni, muted: !!settings.muted } };
+}
+function broadcast() { Bus.send('state', publicState()); }
+
+/* ---------------- disegno ---------------- */
+const dots = $('dots');
+function buildDots() { dots.innerHTML = ''; for (let i = 0; i < S.target; i++) dots.append(document.createElement('i')); dots.style.gridTemplateColumns = `repeat(${Math.min(10, S.target)},1fr)`; }
+const LBL = { idle: 'Pronto a giocare', running: 'Tempo in corso', paused: 'In pausa', drink: 'Bevi! tempo fermo', won: 'Ha vinto!', expired: 'Tempo scaduto' };
+let lastThumb = -1;
+function render() {
+  const q = pool[S.q];
+  $('qnum').textContent = Math.min(S.correct + 1, S.target); $('qtarget').textContent = S.target; $('qattempt').textContent = S.attempt;
+  $('qsrc').textContent = q ? `riga ${S.q + 1} · pescate ${S.used}` : '';
+  if (!q) {
+    $('question').textContent = 'Nessuna domanda caricata';
+    $('read').innerHTML = '<span class="empty">Aggiungi le domande in <code>domande.js</code> oppure in ⚙ Impostazioni.</span>';
+    ['ansA', 'ansB'].forEach(id => { $(id).className = 'ans'; $(id).querySelector('.t').textContent = '—'; $(id).querySelector('.k span').textContent = ''; });
+  } else {
+    $('question').textContent = q.domanda;
+    const A = S.flip ? ['falsa', q.falsa] : ['vera', q.vera], B = S.flip ? ['vera', q.vera] : ['falsa', q.falsa];
+    $('read').textContent = `Leggi: «${A[1]}» oppure «${B[1]}»?`;
+    [[$('ansA'), A], [$('ansB'), B]].forEach(([n, [kind, txt]]) => {
+      n.className = 'ans ' + kind; n.querySelector('.t').textContent = txt;
+      n.querySelector('.k span').textContent = kind === 'falsa' ? '✓ Falsa · è quella da dire' : '✗ Vera · se la dice beve';
+    });
+  }
+  $('drinkbar').classList.toggle('on', S.status === 'drink');
+  const live = ['running', 'paused'].includes(S.status);
+  $('correctBtn').disabled = !(live || S.status === 'drink' || S.status === 'idle') || !q;
+  $('wrongBtn').disabled = !live || !q;
+  $('toggleBtn').textContent = S.status === 'running' ? 'Ⅱ Pausa (Spazio)' : S.status === 'idle' ? '▶ Avvia (Spazio)' : S.status === 'drink' ? '▶ Riparti (Spazio)' : '▶ Riprendi (Spazio)';
+  $('toggleBtn').disabled = ['won', 'expired'].includes(S.status);
+  $('undoBtn').disabled = !undoStack.length;
+  $('status').textContent = LBL[S.status];
+  $('status').style.color = { expired: 'var(--red)', drink: 'var(--pink)', paused: 'var(--gold)', won: 'var(--gold)' }[S.status] || 'var(--green)';
+  $('sCorrect').textContent = S.correct; $('sMistakes').textContent = S.mistakes; $('sAttempt').textContent = S.attempt;
+  if (dots.children.length !== S.target) buildDots();
+  [...dots.children].forEach((d, i) => d.classList.toggle('on', i < S.correct));
+  $('layoutBtn').textContent = settings.layout === 'nuovo' ? '▦ Layout: nuovo' : '▥ Layout: classico';
+  $('muteBtn').textContent = settings.musica === 'off' ? '🔇 Musica spenta' : settings.muted ? '🔇 Musica (muta)' : '🎵 Musica';
+  if (lastThumb !== S.q) { lastThumb = S.q; updateThumb(); }
+  tickRender();
+}
+async function updateThumb() {
+  const n = S.q + 1, url = n > 0 ? await AUD.photoUrl(n) : null;
+  if (n !== S.q + 1) return;
+  $('thumbImg').style.visibility = url ? 'visible' : 'hidden';
+  if (url) $('thumbImg').src = url;
+  $('thumbTxt').textContent = url ? `Foto ${n} pronta: comparirà se sbaglia questa domanda` : `Manca la foto ${n} (foto/${n}.jpg)`;
+}
+function tickRender() {
+  const r = remaining();
+  $('timer').textContent = fmt(r);
+  $('timer').className = 'timer' + (r <= 10000 ? ' crit' : r <= settings.suspenseSec * 1000 ? ' low' : '');
+  $('bar').style.width = (100 * r / S.totalMs) + '%';
+}
+
+/* ---------------- loop ---------------- */
+let lastBeat = 0;
+setInterval(() => {
+  if (!S) return;
+  if (S.status === 'running' && remaining() <= 0) { S.remMs = 0; S.status = 'expired'; ev('expired'); save(); broadcast(); render(); }
+  tickRender();
+  if (Date.now() - lastBeat > 1000) { lastBeat = Date.now(); broadcast(); }
+  const ok = Date.now() - playerSeenAt < 4000;
+  $('conn').classList.toggle('ok', ok);
+  $('conn').querySelector('span').textContent = ok ? 'Schermo concorrente collegato' : 'Schermo concorrente non trovato';
+}, 100);
+
+Bus.on(m => {
+  if (m.type === 'hello' || m.type === 'alive') { playerSeenAt = Date.now(); if (m.type === 'hello') broadcast(); }
+  else if (m.type === 'cmd') act(m.data);
+  else if (m.type === 'state') $('err').textContent = '⚠ C\'è un altro conduttore aperto: tienine aperto uno solo.';
+});
+
+/* ---------------- comandi ---------------- */
+const tap = (btn, cmd) => { btn.classList.remove('pulse'); void btn.offsetWidth; btn.classList.add('pulse'); act(cmd); };
+$('correctBtn').onclick = () => tap($('correctBtn'), 'correct');
+$('wrongBtn').onclick = () => tap($('wrongBtn'), 'wrong');
+$('toggleBtn').onclick = () => act('toggle');
+$('undoBtn').onclick = () => act('undo');
+$('skipBtn').onclick = () => act('skip');
+$('layoutBtn').onclick = () => act('layout');
+$('muteBtn').onclick = () => act('mute');
+$('newGame').onclick = () => { if (confirm('Nuova partita? Tempo e caselle ripartono da zero.')) act('new'); };
+$('openPlayer').onclick = () => {
+  playerWin = window.open('concorrente.html', 'avanti-drink-concorrente', 'popup,width=1280,height=720');
+  if (!playerWin) $('err').textContent = 'Il browser ha bloccato la finestra: apri concorrente.html a mano o consenti i popup.';
+};
+document.addEventListener('keydown', e => {
+  if (AUD.typing(e) || $('dialog').classList.contains('on')) return;
+  const cmd = AUD.keyCommand(e);
+  if (cmd) { e.preventDefault(); if (e.repeat) return; act(cmd); }
+  else if (e.code === 'KeyF') AUD.fullscreen();
+});
+
+/* ---------------- impostazioni ---------------- */
+function openSettings() {
+  $('fMin').value = Math.floor(settings.durataSec / 60); $('fSec').value = settings.durataSec % 60;
+  $('fNum').value = settings.numDomande; $('fSusp').value = settings.suspenseSec; $('fLayout').value = settings.layout;
+  $('fMusic').value = settings.musica; $('fVol').value = settings.volume; $('fYt').value = settings.youtube; $('fSfx').value = settings.suoni ? '1' : '0';
+  $('fQuestions').value = AUD.customQuestionsText() || AUD.questionsToText(AUD.fileQuestions());
+  countQ(); refreshPhotoCount();
+  $('dialog').classList.add('on');
+}
+function countQ() { $('qCount').textContent = AUD.parseQuestions($('fQuestions').value).length; }
+async function refreshPhotoCount() { const n = await AUD.countLocalPhotos(); $('photoCount').textContent = n ? `Ora ci sono ${n} foto salvate.` : 'Nessuna foto salvata nel browser.'; lastThumb = -2; if (S) render(); }
+$('fQuestions').oninput = countQ;
+$('settingsBtn').onclick = openSettings;
+$('cancelSettings').onclick = () => $('dialog').classList.remove('on');
+$('resetQuestions').onclick = () => { $('fQuestions').value = AUD.questionsToText(AUD.fileQuestions()); countQ(); };
+$('pickPhotos').onclick = () => $('photoInput').click();
+$('photoInput').onchange = async e => { const n = await AUD.storeLocalPhotos(e.target.files); alert(n + ' foto salvate (servono nomi tipo 1.jpg, 2.png…).'); refreshPhotoCount(); e.target.value = ''; };
+$('clearPhotos').onclick = async () => { if (confirm('Rimuovere le foto salvate in questo browser?')) { await AUD.clearLocalPhotos(); refreshPhotoCount(); } };
+$('saveSettings').onclick = () => {
+  const dur = (parseInt($('fMin').value) || 0) * 60 + (parseInt($('fSec').value) || 0);
+  const num = parseInt($('fNum').value);
+  if (dur < 5 || dur > 5999) return alert('Imposta una durata tra 5 secondi e 99 minuti.');
+  if (!(num >= 1 && num <= 60)) return alert('Il numero di domande va da 1 a 60.');
+  const text = $('fQuestions').value.trim();
+  const parsed = AUD.parseQuestions(text);
+  if (!parsed.length) return alert('Nessuna domanda valida. Formato: Domanda | risposta VERA | risposta FALSA');
+  const sameAsFile = text === AUD.questionsToText(AUD.fileQuestions()).trim();
+  const oldText = AUD.customQuestionsText() || AUD.questionsToText(AUD.fileQuestions());
+  const qChanged = text !== oldText.trim();
+  const needReset = dur !== settings.durataSec || num !== settings.numDomande || qChanged;
+  if (needReset && S.status !== 'idle' && !confirm('Queste modifiche fanno ripartire la partita. Continuare?')) return;
+  Object.assign(settings, { durataSec: dur, numDomande: num, suspenseSec: Math.max(0, parseInt($('fSusp').value) || 0), layout: $('fLayout').value,
+    musica: $('fMusic').value, volume: +$('fVol').value, youtube: $('fYt').value.trim() || AUD.DEFAULTS.youtube, suoni: $('fSfx').value === '1' });
+  AUD.saveSettings(settings);
+  try { if (sameAsFile) localStorage.removeItem('aud.domande'); else localStorage.setItem('aud.domande', text); } catch (_) {}
+  pool = AUD.getQuestions();
+  if (num > pool.length) alert(`Attenzione: servono ${num} risposte di fila ma ci sono solo ${pool.length} domande. Quando finiscono, verranno ripescate.`);
+  $('dialog').classList.remove('on');
+  if (needReset) act('new'); else { ev('settings'); save(); broadcast(); render(); }
+};
+
+/* ---------------- avvio ---------------- */
+S = load() || fresh();
+if (S.target !== settings.numDomande || S.totalMs !== settings.durataSec * 1000) { if (S.status === 'idle') S = fresh(); }
+render(); broadcast();
+Bus.ready.then(info => { if (info) $('err').textContent = ''; broadcast(); });
+if (!pool.length) openSettings();
+</script>
+</body>
+</html>

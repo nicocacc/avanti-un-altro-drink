@@ -1,0 +1,45 @@
+/* Avanti un Altro Drink! — stile condiviso */
+:root{
+  color-scheme:dark;
+  --bg0:#0d0619; --bg1:#2a0c3d; --bg2:#5a1a5e;
+  --ink:#fff; --muted:#dccdf0; --line:#ffffff33;
+  --gold:#ffd45e; --gold2:#ffb627; --green:#3ff0a2; --red:#ff4f6e; --pink:#ff5fb1; --cyan:#43dbe0;
+  --panel:rgba(14,7,34,.74);
+  --font-show:'Anton','Impact','Arial Narrow Bold',sans-serif;
+  --font-ui:'Outfit','Segoe UI',Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg0);color:var(--ink);font-family:var(--font-ui);overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* sfondo con raggi lenti, stile studio TV ma originale */
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 35%,var(--bg2) 0%,var(--bg1) 42%,var(--bg0) 85%)}
+.bg:before{content:"";position:absolute;inset:-60%;
+  background:repeating-conic-gradient(from 10deg,rgba(255,212,94,.055) 0 5deg,transparent 5deg 14deg);
+  animation:aud-spin 160s linear infinite}
+.bg:after{content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 120%,#ff5fb133,transparent 55%),
+             linear-gradient(0deg,rgba(6,3,14,.9),transparent 35%,transparent 75%,rgba(6,3,14,.45))}
+@keyframes aud-spin{to{transform:rotate(360deg)}}
+
+/* logo */
+.logo{display:inline-flex;align-items:center;gap:.35em;font-family:var(--font-show);font-weight:400;
+  letter-spacing:.01em;line-height:.95;text-transform:uppercase;white-space:nowrap}
+.logo svg{height:1.25em;width:auto;flex:none;filter:drop-shadow(0 3px 0 #0006)}
+.logo .w{color:#fff;text-shadow:0 4px 0 #7b2a86,0 0 26px #ff5fb155}
+.logo .d{color:var(--gold);text-shadow:0 4px 0 #a2410f,0 0 30px #ffb62788}
+
+/* pulsanti piccoli */
+.mini{border:1px solid #ffffff47;background:#ffffff1a;color:#fff;padding:9px 14px;border-radius:14px;font-size:13px;
+  font-weight:700;backdrop-filter:blur(14px);transition:background .15s,transform .1s}
+.mini:hover{background:#ffffff33}.mini:active{transform:translateY(1px)}
+.mini.accent{background:#c2338aa8;border-color:#ff9bd2}
+.mini:disabled{opacity:.4;cursor:not-allowed}
+kbd{display:inline-block;min-width:1.7em;padding:.08em .45em;border-radius:6px;border:1px solid #ffffff55;border-bottom-width:3px;
+  background:#ffffff14;font-family:var(--font-ui);font-size:.85em;font-weight:700;text-align:center}
+
+@media (prefers-reduced-motion:reduce){.bg:before{animation:none}}

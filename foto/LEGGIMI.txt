@@ -1,0 +1,18 @@
+FOTO DI BEA
+===========
+Metti qui una foto per ogni domanda, chiamata col NUMERO della domanda:
+
+  1.jpg   -> compare se Bea sbaglia la domanda 1 di domande.js
+  2.jpg   -> domanda 2
+  3.png   -> domanda 3 (vanno bene .jpg .jpeg .png .webp)
+  ...
+
+Il numero è quello scritto nel commento accanto a ogni domanda in domande.js
+(oppure il numero di riga nell'editor delle domande del conduttore).
+Se una foto manca, compare solo la scritta BEVI! senza foto.
+
+Consiglio: foto non troppo pesanti (lato lungo ~1600 px, meno di 1 MB l'una).
+
+ATTENZIONE PRIVACY: se il repository GitHub è pubblico, anche le foto lo sono.
+In quel caso NON metterle qui: caricale dal browser con
+Conduttore > Impostazioni > "Scegli cartella foto" (restano solo su quel computer).
