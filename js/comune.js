@@ -189,12 +189,20 @@ const AUD = (() => {
 
   /* ---------------- Frasi (file frasi.js) ---------------- */
   const lastPick = {};
-  function frase(key, fallback) {
-    const list = ((window.FRASI || {})[key] || []).filter(x => typeof x === 'string' && x.trim());
-    if (!list.length) return fallback;
-    let i = Math.floor(Math.random() * list.length);
-    if (list.length > 1 && list[i] === lastPick[key]) i = (i + 1) % list.length;
-    return (lastPick[key] = list[i]);
+  // frase('bevi', 'BEVI!') → una frase a caso della lista "bevi" di frasi.js (o il testo di riserva)
+  // frase('didascaliaFoto', 'Domanda {n}', { n: 12 }) → sostituisce {n} con 12
+  function frase(key, fallback, vars) {
+    let raw = (window.FRASI || {})[key];
+    if (typeof raw === 'string') raw = [raw];
+    const list = Array.isArray(raw) ? raw.filter(x => typeof x === 'string') : [];
+    let out = fallback;
+    if (list.length) {
+      let i = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && list[i] === lastPick[key]) i = (i + 1) % list.length;
+      out = lastPick[key] = list[i];
+    }
+    if (vars) out = String(out).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+    return out;
   }
 
   function fullscreen() {
