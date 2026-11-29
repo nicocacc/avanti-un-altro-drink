@@ -66,7 +66,7 @@ header .logo{font-size:clamp(24px,2.6vw,36px);text-decoration:none}
 
 /* impostazioni */
 .dialog{position:fixed;inset:0;z-index:30;background:#05020dcc;display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto}
-.dialog.on{display:flex}
+.dialog.on{display:flex}.dialog.center{align-items:center}.dialog section.small{width:min(100%,520px)}
 .dialog section{width:min(100%,760px);background:#1b1033;border:1px solid #8a6db8;border-radius:22px;padding:22px;box-shadow:0 30px 90px #000}
 .dialog h2{margin:0 0 4px;font-family:var(--font-show);font-weight:400;font-size:32px;text-transform:uppercase;color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
@@ -100,7 +100,7 @@ hr{border:0;border-top:1px solid #ffffff22;margin:18px 0}
   <div class="main">
     <section class="panel qcard">
       <div class="qtop"><span>Domanda <b id="qnum">1</b> di <b id="qtarget">30</b> · tentativo <b id="qattempt">1</b></span><span id="qsrc">—</span></div>
-      <div class="drinkbar" id="drinkbar">🍹 BEVI! Il tempo è fermo. Quando ha finito premi <kbd>Spazio</kbd> o <kbd>→</kbd> per ripartire</div>
+      <div class="drinkbar" id="drinkbar"><span id="drinkbarTxt">🍹 BEVI!</span> Il tempo è fermo. Quando ha finito premi <kbd>Spazio</kbd> o <kbd>→</kbd> per ripartire</div>
       <div class="question" id="question">—</div>
       <div class="read" id="read"></div>
       <div class="answers">
@@ -135,6 +135,13 @@ hr{border:0;border-top:1px solid #ffffff22;margin:18px 0}
   </div>
 </div>
 
+<div class="dialog center" id="resumeDialog" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+  <section class="small">
+    <h2 id="resTitle">Partita lasciata a metà</h2>
+    <p class="help" style="font-size:16px">C'era una partita in corso quando hai chiuso: <b id="resumeInfo"></b></p>
+    <div class="actions"><button class="mini" id="resumeYes">▶ Riprendi partita</button><button class="mini accent" id="resumeNo">↻ Nuova partita</button></div>
+  </section>
+</div>
 <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
   <section>
     <h2 id="dlgTitle">Impostazioni</h2>
@@ -144,9 +151,9 @@ hr{border:0;border-top:1px solid #ffffff22;margin:18px 0}
       <div class="field"><label>Risposte di fila per vincere</label><input type="number" id="fNum" min="1" max="60"></div>
       <div class="field"><label>Luci di suspense dagli ultimi</label><div class="inline"><input type="number" id="fSusp" min="0" max="600"> secondi</div></div>
       <div class="field"><label>Layout schermo concorrente</label><select id="fLayout"><option value="nuovo">Nuovo: tempo sopra, caselle sotto</option><option value="classico">Classico: tempo a sinistra, caselle a destra</option></select></div>
-      <div class="field"><label>Musica di sottofondo</label><select id="fMusic"><option value="youtube">Video YouTube (serve internet)</option><option value="mp3">File musica/sottofondo.mp3</option><option value="off">Nessuna</option></select></div>
+      <div class="field"><label>Musica di sottofondo</label><select id="fMusic"><option value="mp3">File musica/sottofondo.mp3 in loop</option><option value="off">Nessuna</option></select></div>
       <div class="field"><label>Volume musica</label><input type="range" id="fVol" min="0" max="100"></div>
-      <div class="field" style="grid-column:1/-1"><label>Link YouTube</label><input type="url" id="fYt" placeholder="https://www.youtube.com/watch?v=…"></div>
+      <div class="field"><label>Pausa “siamo a metà, bevi!”</label><select id="fHalf"><option value="una">Una volta a partita</option><option value="sempre">Ogni volta che arriva a metà</option><option value="off">Mai</option></select></div>
       <div class="field"><label>Effetti sonori</label><select id="fSfx"><option value="1">Attivi</option><option value="0">Spenti</option></select></div>
     </div>
     <hr>
@@ -182,7 +189,7 @@ function shuffled(n, avoidFirst) {
 function fresh() {
   const s = { status: 'idle', totalMs: settings.durataSec * 1000, remMs: settings.durataSec * 1000, deadline: 0,
     target: settings.numDomande, correct: 0, attempt: 1, mistakes: 0, deck: shuffled(pool.length), ptr: 0, q: -1, flip: false,
-    drinkPhoto: 0, event: 'ready', seq: 0, used: 0 };
+    drinkPhoto: 0, event: 'ready', seq: 0, used: 0, halfDone: false };
   drawNext(s);
   return s;
 }
@@ -202,9 +209,12 @@ function load() {
     return s;
   } catch (_) { return null; }
 }
-function save() { try { localStorage.setItem('aud.partita', JSON.stringify(S)); } catch (_) {} }
+function save() { try { localStorage.setItem('aud.partita', JSON.stringify({ ...S, savedRem: remaining(), savedAt: Date.now() })); } catch (_) {} }
+function inProgress(s) { return s && (s.status !== 'idle' || s.correct > 0 || s.mistakes > 0 || s.remMs < s.totalMs); }
 
-function snapshot() { return JSON.stringify({ correct: S.correct, attempt: S.attempt, mistakes: S.mistakes, deck: S.deck, ptr: S.ptr, q: S.q, flip: S.flip, used: S.used, status: S.status }); }
+function snapshot() { return JSON.stringify({ correct: S.correct, attempt: S.attempt, mistakes: S.mistakes, deck: S.deck, ptr: S.ptr, q: S.q, flip: S.flip, used: S.used, status: S.status, halfDone: S.halfDone }); }
+function halfMark() { const h = Math.floor(S.target / 2); return h >= 1 && h < S.target ? h : 0; }
+const PAUSED = ['drink', 'halfway'];
 
 function act(cmd) {
   if (!S) return;
@@ -212,18 +222,22 @@ function act(cmd) {
   switch (cmd) {
     case 'toggle':
       if (st === 'idle' || st === 'paused') { S.deadline = Date.now() + S.remMs; S.status = 'running'; ev(st === 'idle' ? 'start' : 'resume'); }
-      else if (st === 'drink') { S.deadline = Date.now() + S.remMs; S.status = 'running'; lastResumeAt = Date.now(); ev('resume'); }
+      else if (PAUSED.includes(st)) { S.deadline = Date.now() + S.remMs; S.status = 'running'; lastResumeAt = Date.now(); ev('resume'); }
       else if (st === 'running') { freeze(); S.status = 'paused'; ev('pause'); }
       else return;
       break;
     case 'correct':
-      if (st === 'drink') return act('toggle');
+      if (PAUSED.includes(st)) return act('toggle');
       if (st === 'idle') return act('toggle');
       if (!['running', 'paused'].includes(st)) return;
       if (Date.now() - lastResumeAt < 600) return; // evita il doppio tocco dopo il drink
       undoStack.push(snapshot());
       S.correct++;
       if (S.correct >= S.target) { freeze(); S.status = 'won'; ev('won'); }
+      else if (S.correct === halfMark() && settings.pausaMeta !== 'off' && !(settings.pausaMeta === 'una' && S.halfDone)) {
+        // pausa automatica a metà: tempo fermo, si beve, poi Spazio
+        freeze(); S.status = 'halfway'; S.halfDone = true; drawNext(S); ev('halfway');
+      }
       else { drawNext(S); ev('correct'); }
       break;
     case 'wrong':
@@ -261,7 +275,8 @@ function act(cmd) {
 function publicState() {
   return { status: S.status, remMs: remaining(), totalMs: S.totalMs, target: S.target, correct: S.correct, attempt: S.attempt,
     mistakes: S.mistakes, event: S.event, seq: S.seq, drinkPhoto: S.drinkPhoto, nextPhoto: S.q + 1,
-    settings: { layout: settings.layout, musica: settings.musica, youtube: AUD.ytId(settings.youtube), volume: settings.volume,
+    half: halfMark(),
+    settings: { layout: settings.layout, musica: settings.musica, volume: settings.volume,
       suspenseSec: settings.suspenseSec, suoni: settings.suoni, muted: !!settings.muted } };
 }
 function broadcast() { Bus.send('state', publicState()); }
@@ -269,7 +284,7 @@ function broadcast() { Bus.send('state', publicState()); }
 /* ---------------- disegno ---------------- */
 const dots = $('dots');
 function buildDots() { dots.innerHTML = ''; for (let i = 0; i < S.target; i++) dots.append(document.createElement('i')); dots.style.gridTemplateColumns = `repeat(${Math.min(10, S.target)},1fr)`; }
-const LBL = { idle: 'Pronto a giocare', running: 'Tempo in corso', paused: 'In pausa', drink: 'Bevi! tempo fermo', won: 'Ha vinto!', expired: 'Tempo scaduto' };
+const LBL = { idle: 'Pronto a giocare', running: 'Tempo in corso', paused: 'In pausa', drink: 'Bevi! tempo fermo', halfway: 'Metà! pausa drink', won: 'Ha vinto!', expired: 'Tempo scaduto' };
 let lastThumb = -1;
 function render() {
   const q = pool[S.q];
@@ -288,20 +303,21 @@ function render() {
       n.querySelector('.k span').textContent = kind === 'falsa' ? '✓ Falsa · è quella da dire' : '✗ Vera · se la dice beve';
     });
   }
-  $('drinkbar').classList.toggle('on', S.status === 'drink');
+  $('drinkbar').classList.toggle('on', PAUSED.includes(S.status));
+  $('drinkbarTxt').textContent = S.status === 'halfway' ? '🥂 SIAMO A METÀ! Pausa drink.' : '🍹 BEVI!';
   const live = ['running', 'paused'].includes(S.status);
-  $('correctBtn').disabled = !(live || S.status === 'drink' || S.status === 'idle') || !q;
+  $('correctBtn').disabled = !(live || PAUSED.includes(S.status) || S.status === 'idle') || !q;
   $('wrongBtn').disabled = !live || !q;
-  $('toggleBtn').textContent = S.status === 'running' ? 'Ⅱ Pausa (Spazio)' : S.status === 'idle' ? '▶ Avvia (Spazio)' : S.status === 'drink' ? '▶ Riparti (Spazio)' : '▶ Riprendi (Spazio)';
+  $('toggleBtn').textContent = S.status === 'running' ? 'Ⅱ Pausa (Spazio)' : S.status === 'idle' ? '▶ Avvia (Spazio)' : PAUSED.includes(S.status) ? '▶ Riparti (Spazio)' : '▶ Riprendi (Spazio)';
   $('toggleBtn').disabled = ['won', 'expired'].includes(S.status);
   $('undoBtn').disabled = !undoStack.length;
   $('status').textContent = LBL[S.status];
-  $('status').style.color = { expired: 'var(--red)', drink: 'var(--pink)', paused: 'var(--gold)', won: 'var(--gold)' }[S.status] || 'var(--green)';
+  $('status').style.color = { expired: 'var(--red)', drink: 'var(--pink)', halfway: 'var(--cyan)', paused: 'var(--gold)', won: 'var(--gold)' }[S.status] || 'var(--green)';
   $('sCorrect').textContent = S.correct; $('sMistakes').textContent = S.mistakes; $('sAttempt').textContent = S.attempt;
   if (dots.children.length !== S.target) buildDots();
   [...dots.children].forEach((d, i) => d.classList.toggle('on', i < S.correct));
   $('layoutBtn').textContent = settings.layout === 'nuovo' ? '▦ Layout: nuovo' : '▥ Layout: classico';
-  $('muteBtn').textContent = settings.musica === 'off' ? '🔇 Musica spenta' : settings.muted ? '🔇 Musica (muta)' : '🎵 Musica';
+  $('muteBtn').textContent = settings.musica === 'off' ? '🔇 Musica spenta' : settings.muted ? '🔇 Musica (muta)' : '🎵 Musica on';
   if (lastThumb !== S.q) { lastThumb = S.q; updateThumb(); }
   tickRender();
 }
@@ -325,7 +341,7 @@ setInterval(() => {
   if (!S) return;
   if (S.status === 'running' && remaining() <= 0) { S.remMs = 0; S.status = 'expired'; ev('expired'); save(); broadcast(); render(); }
   tickRender();
-  if (Date.now() - lastBeat > 1000) { lastBeat = Date.now(); broadcast(); }
+  if (Date.now() - lastBeat > 1000) { lastBeat = Date.now(); broadcast(); if (S.status === 'running') save(); }
   const ok = Date.now() - playerSeenAt < 4000;
   $('conn').classList.toggle('ok', ok);
   $('conn').querySelector('span').textContent = ok ? 'Schermo concorrente collegato' : 'Schermo concorrente non trovato';
@@ -352,17 +368,18 @@ $('openPlayer').onclick = () => {
   if (!playerWin) $('err').textContent = 'Il browser ha bloccato la finestra: apri concorrente.html a mano o consenti i popup.';
 };
 document.addEventListener('keydown', e => {
-  if (AUD.typing(e) || $('dialog').classList.contains('on')) return;
+  if (AUD.typing(e) || $('dialog').classList.contains('on') || $('resumeDialog').classList.contains('on')) return;
   const cmd = AUD.keyCommand(e);
   if (cmd) { e.preventDefault(); if (e.repeat) return; act(cmd); }
   else if (e.code === 'KeyF') AUD.fullscreen();
+  else if (e.code === 'KeyN' && !e.repeat) $('newGame').click();
 });
 
 /* ---------------- impostazioni ---------------- */
 function openSettings() {
   $('fMin').value = Math.floor(settings.durataSec / 60); $('fSec').value = settings.durataSec % 60;
   $('fNum').value = settings.numDomande; $('fSusp').value = settings.suspenseSec; $('fLayout').value = settings.layout;
-  $('fMusic').value = settings.musica; $('fVol').value = settings.volume; $('fYt').value = settings.youtube; $('fSfx').value = settings.suoni ? '1' : '0';
+  $('fMusic').value = settings.musica; $('fVol').value = settings.volume; $('fHalf').value = settings.pausaMeta; $('fSfx').value = settings.suoni ? '1' : '0';
   $('fQuestions').value = AUD.customQuestionsText() || AUD.questionsToText(AUD.fileQuestions());
   countQ(); refreshPhotoCount();
   $('dialog').classList.add('on');
@@ -390,7 +407,7 @@ $('saveSettings').onclick = () => {
   const needReset = dur !== settings.durataSec || num !== settings.numDomande || qChanged;
   if (needReset && S.status !== 'idle' && !confirm('Queste modifiche fanno ripartire la partita. Continuare?')) return;
   Object.assign(settings, { durataSec: dur, numDomande: num, suspenseSec: Math.max(0, parseInt($('fSusp').value) || 0), layout: $('fLayout').value,
-    musica: $('fMusic').value, volume: +$('fVol').value, youtube: $('fYt').value.trim() || AUD.DEFAULTS.youtube, suoni: $('fSfx').value === '1' });
+    musica: $('fMusic').value, volume: +$('fVol').value, pausaMeta: $('fHalf').value, suoni: $('fSfx').value === '1' });
   AUD.saveSettings(settings);
   try { if (sameAsFile) localStorage.removeItem('aud.domande'); else localStorage.setItem('aud.domande', text); } catch (_) {}
   pool = AUD.getQuestions();
@@ -400,8 +417,27 @@ $('saveSettings').onclick = () => {
 };
 
 /* ---------------- avvio ---------------- */
-S = load() || fresh();
-if (S.target !== settings.numDomande || S.totalMs !== settings.durataSec * 1000) { if (S.status === 'idle') S = fresh(); }
+// Ogni volta che si apre la pagina parte una NUOVA partita.
+// Se c'era una partita a metà, si può riprenderla dal riquadro che compare.
+const previous = load();
+S = fresh();
+try { localStorage.removeItem('aud.partita'); } catch (_) {}
+if (inProgress(previous)) {
+  const p = previous, rem = p.status === 'running' ? Math.max(0, p.savedRem ?? p.remMs) : p.remMs;
+  $('resumeInfo').textContent = `Domanda ${Math.min(p.correct + 1, p.target)} di ${p.target} · tempo ${fmt(rem)} · bevute ${p.mistakes}`;
+  $('resumeDialog').classList.add('on');
+  $('resumeNo').focus();
+  $('resumeNo').onclick = () => { $('resumeDialog').classList.remove('on'); save(); };
+  $('resumeYes').onclick = () => {
+    $('resumeDialog').classList.remove('on');
+    const seq = S.seq;
+    S = { ...p, remMs: rem, seq };
+    delete S.savedRem; delete S.savedAt;
+    if (S.status === 'running') S.status = 'paused';   // riparte in pausa: premi Spazio
+    if (rem <= 0 && !['won', 'expired'].includes(S.status)) S.status = 'expired';
+    ev('resume_game'); save(); broadcast(); render();
+  };
+}
 render(); broadcast();
 Bus.ready.then(info => { if (info) $('err').textContent = ''; broadcast(); });
 if (!pool.length) openSettings();
