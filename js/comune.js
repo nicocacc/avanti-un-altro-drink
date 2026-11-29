@@ -9,15 +9,20 @@ const AUD = (() => {
     durataSec: 180,          // 3 minuti, come il gioco originale
     numDomande: 30,          // 30 risposte di fila per vincere
     layout: 'nuovo',         // 'nuovo' = tempo sopra, caselle sotto · 'classico' = tempo a sinistra, caselle a destra
-    musica: 'youtube',       // 'youtube' | 'mp3' | 'off'
-    youtube: 'https://www.youtube.com/watch?v=Fcc4qBWlOEM',
+    musica: 'mp3',           // 'mp3' = file musica/sottofondo.mp3 in loop · 'off' = niente musica
     volume: 60,
+    pausaMeta: 'una',        // pausa "siamo a metà, bevi!": 'una' = una volta a partita · 'sempre' = ogni volta che ci arriva · 'off'
     suspenseSec: 60,         // da quando partono le luci di suspense
     suoni: true
   };
   function loadSettings() {
-    try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('aud.settings') || '{}') }; }
-    catch (_) { return { ...DEFAULTS }; }
+    let s;
+    try { s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('aud.settings') || '{}') }; }
+    catch (_) { s = { ...DEFAULTS }; }
+    if (!['mp3', 'off'].includes(s.musica)) s.musica = 'mp3';
+    if (!['una', 'sempre', 'off'].includes(s.pausaMeta)) s.pausaMeta = 'una';
+    delete s.youtube;
+    return s;
   }
   function saveSettings(s) { try { localStorage.setItem('aud.settings', JSON.stringify(s)); } catch (_) {} }
   function ytId(u) {
@@ -182,6 +187,16 @@ const AUD = (() => {
     };
   })();
 
+  /* ---------------- Frasi (file frasi.js) ---------------- */
+  const lastPick = {};
+  function frase(key, fallback) {
+    const list = ((window.FRASI || {})[key] || []).filter(x => typeof x === 'string' && x.trim());
+    if (!list.length) return fallback;
+    let i = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && list[i] === lastPick[key]) i = (i + 1) % list.length;
+    return (lastPick[key] = list[i]);
+  }
+
   function fullscreen() {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
     else document.exitFullscreen?.();
@@ -205,5 +220,5 @@ const AUD = (() => {
 
   return { $, DEFAULTS, loadSettings, saveSettings, ytId, fmt, parseQuestions, questionsToText, fileQuestions,
     customQuestionsText, getQuestions, storeLocalPhotos, clearLocalPhotos, countLocalPhotos, photoUrl,
-    Bus, Sound, fullscreen, typing, keyCommand };
+    Bus, Sound, fullscreen, typing, keyCommand, frase };
 })();
