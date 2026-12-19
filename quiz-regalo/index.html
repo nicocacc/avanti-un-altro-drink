@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#541020">
+<meta name="robots" content="noindex">
+<title>Passport · Quiz Edition</title>
+<link rel="stylesheet" href="quiz.css">
+</head>
+<body>
+
+<!-- ============ 1. COPERTINA ============ -->
+<section id="cover" class="screen on">
+  <button class="gear" id="btnSet" aria-label="Impostazioni" title="Impostazioni">
+    <svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+  </button>
+  <div class="passport">
+    <div class="pp-title">PASSPORT</div>
+    <div class="pp-sub">QUIZ EDITION</div>
+    <div class="pp-globe">
+      <svg id="coverGlobe" viewBox="-60 -45 120 90" aria-hidden="true"></svg>
+    </div>
+    <div class="pp-script">Pronta, dottoressa?</div>
+    <div class="divider"><span></span><svg viewBox="-6 -6 12 12"><path class="hrt" d="M0 3.6C-1.2 2.5-5 .2-5-2c0-2.4 3-3.2 5-.7 2-2.5 5-1.7 5 .7 0 2.2-3.8 4.5-5 5.6z"/></svg><span></span></div>
+    <p class="pp-rules">Rispondi alle domande per ricevere il tuo regalo.<br>Ogni risposta giusta è un <b>punto corretto</b>, ogni sbagliata un <b>punto errore</b>.</p>
+    <button class="btn-gold" id="btnStart">Apri il passaporto</button>
+    <div class="pp-foot"><span></span>UN VIAGGIO PER TE<span></span></div>
+  </div>
+</section>
+
+<!-- ============ 2. GIOCO ============ -->
+<section id="game" class="screen">
+  <header class="hud">
+    <div class="hud-n"><span id="qNum">1</span><small>/<span id="qTot">10</span></small></div>
+    <div class="score ok"><b id="sOk">0</b><span>punti<br>corretto</span></div>
+    <div class="score ko"><b id="sKo">0</b><span>punti<br>errore</span></div>
+  </header>
+
+  <div class="stage">
+    <div class="globe-panel">
+      <svg id="gameGlobe" viewBox="-60 -50 120 100" aria-hidden="true"></svg>
+      <div class="place" id="place"></div>
+    </div>
+
+    <article class="page" id="page">
+      <div class="postmark" aria-hidden="true"></div>
+      <div class="cat" id="cat"></div>
+      <h1 class="q" id="q"></h1>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback">
+        <div class="fb-phrase" id="fbPhrase"></div>
+        <p class="fb-info" id="fbInfo"></p>
+        <button class="btn-burg" id="btnNext">Avanti ✈</button>
+      </div>
+      <div class="stamp" id="stamp"></div>
+    </article>
+  </div>
+
+  <footer class="visas" id="visas" aria-label="Timbri"></footer>
+</section>
+
+<!-- ============ 3. REGALO ============ -->
+<section id="end" class="screen">
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="ticket">
+    <div class="t-main">
+      <div class="t-head"><span>BOARDING PASS</span><svg viewBox="0 0 24 24"><path class="pl" d="M12 1.6c.9 0 1.55.8 1.55 1.9v5.3l8.2 5.05v2.15l-8.2-2.5v5.15l2.2 1.6v1.6L12 20.9l-3.75.95v-1.6l2.2-1.6v-5.15l-8.2 2.5V14l8.2-5.05V3.5c0-1.1.65-1.9 1.55-1.9z" transform="rotate(90 12 12)"/></svg></div>
+      <div class="t-route">
+        <div><small>DA</small><b id="tDa">LAUREA</b></div>
+        <div class="t-line"><i></i><svg viewBox="0 0 24 24"><path class="pl" d="M12 1.6c.9 0 1.55.8 1.55 1.9v5.3l8.2 5.05v2.15l-8.2-2.5v5.15l2.2 1.6v1.6L12 20.9l-3.75.95v-1.6l2.2-1.6v-5.15l-8.2 2.5V14l8.2-5.05V3.5c0-1.1.65-1.9 1.55-1.9z" transform="rotate(90 12 12)"/></svg><i></i></div>
+        <div><small>A</small><b id="tA">OVUNQUE</b></div>
+      </div>
+      <div class="t-fields">
+        <div><small>PASSEGGERA</small><b id="tName">BEATRICE</b></div>
+        <div><small>PUNTI CORRETTO</small><b id="tOk">0</b></div>
+        <div><small>PUNTI ERRORE</small><b id="tKo">0</b></div>
+      </div>
+      <div class="t-verdict" id="tVerdict"></div>
+      <div class="t-gift">
+        <small id="tTitolo">Il tuo regalo</small>
+        <div class="t-script" id="tFrase">un viaggio a tua scelta!</div>
+        <p id="tSotto"></p>
+      </div>
+    </div>
+    <div class="t-stub">
+      <small>GATE</small><b>30L</b>
+      <small>SEAT</small><b>1A</b>
+      <div class="barcode"></div>
+    </div>
+  </div>
+  <button class="btn-ghost" id="btnAgain">Gioca di nuovo</button>
+</section>
+
+<!-- ============ IMPOSTAZIONI ============ -->
+<dialog id="dlgSet">
+  <form method="dialog">
+    <h2>Impostazioni</h2>
+    <label class="row">Domande per partita
+      <select id="setNum">
+        <option value="5">5</option><option value="10">10</option><option value="15">15</option>
+        <option value="20">20</option><option value="0">Tutte</option>
+      </select>
+    </label>
+    <fieldset id="setCats"><legend>Categorie</legend></fieldset>
+    <label class="row chk"><input type="checkbox" id="setMix"> Mescola l'ordine delle domande</label>
+    <p class="hint">Le domande e i testi si cambiano nel file <code>domande.js</code>.<br>Tastiera: 1 2 3 per rispondere, Invio per andare avanti.</p>
+    <div class="dlg-btns"><button value="ok" class="btn-burg">Salva</button></div>
+  </form>
+</dialog>
+
+<script src="vendor/d3-array.min.js"></script>
+<script src="vendor/d3-geo.min.js"></script>
+<script src="vendor/terre.js"></script>
+<script src="domande.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>

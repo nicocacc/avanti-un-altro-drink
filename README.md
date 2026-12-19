@@ -179,3 +179,18 @@ AVVIA_SU_WINDOWS.bat / AVVIA_SU_MAC.command   avviano server.py
 ```
 
 Colori e testi si cambiano in `css/comune.css` (variabili in cima) e direttamente nei file HTML.
+
+---
+
+# ✈️ Bonus: Passport · Quiz Edition (quiz regalo)
+
+Un secondo gioco, separato, nella cartella `quiz-regalo/`: Bea risponde alle domande per ricevere il regalo.
+Ogni risposta giusta è un **punto corretto** (timbro "Approvato"), ogni sbagliata un **punto errore** (timbro "Respinto").
+Dopo ogni risposta il mappamondo gira fino al posto della domanda. Alla fine compare la carta d'imbarco con i punti e il regalo.
+Colori e font sono quelli del biglietto passaporto.
+
+- Si apre da `https://nicocacc.github.io/avanti-un-altro-drink/quiz-regalo/` (o `quiz-regalo/index.html` in locale).
+- Si gioca col dito sul telefono, col mouse o con la tastiera (1 2 3 per rispondere, Invio per andare avanti).
+- 10 domande a caso per partita: 3 Latinoamérica, 2 Puglia, 2 Modena, 3 Serie TV. L'ingranaggio in alto a destra cambia il numero (5, 10, 15, 20 o tutte) e le categorie.
+- Domande, risposte giuste, spiegazioni, posti sul mappamondo e testo del regalo sono in `quiz-regalo/domande.js`.
+- Funziona senza internet: font e mappa sono inclusi nella cartella.
